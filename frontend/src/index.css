@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Tema EconoGraph -- paleta escura (navy + verde + azul) usada nas
+   telas de Login e Cadastro. Os nomes de variável seguem o padrão
+   shadcn para manter compatibilidade com o arquivo de tema padrão do
+   Figma Make, mas os valores foram ajustados para bater com o design.
+   ------------------------------------------------------------------ */
+:root {
+  --font-size: 16px;
+
+  --background: #0a1628;
+  --foreground: #e8edf5;
+
+  --card: #101f36;
+  --card-foreground: #e8edf5;
+
+  --popover: #101f36;
+  --popover-foreground: #e8edf5;
+
+  --primary: #22c55e;
+  --primary-foreground: #06210f;
+
+  --secondary: #1c3a5e;
+  --secondary-foreground: #e8edf5;
+
+  --muted: #16273f;
+  --muted-foreground: #8ea3bd;
+
+  --accent-blue: #2f7fd1;
+  --accent-blue-foreground: #ffffff;
+
+  --accent-green: #4ade80;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --input: #0c1b30;
+  --input-border: rgba(255, 255, 255, 0.1);
+
+  --ring: #2f7fd1;
+  --radius: 0.875rem;
+}
+
+* {
+  border-color: var(--border);
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 50% 0%, #0f2035 0%, #060d18 70%);
+  color: var(--foreground);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::placeholder {
+  color: #55708f;
+}
+
+.auth-shell {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9db1c9;
+  margin-bottom: 8px;
+}
+
+.field-input,
+.field-select {
+  width: 100%;
+  background: var(--input);
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  appearance: none;
+}
+
+.field-input:focus,
+.field-select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(47, 127, 209, 0.25);
+}
+
+.field-select {
+  cursor: pointer;
+}
+
+.field-error {
+  color: #ff9b9b;
+  font-size: 0.82rem;
+  margin-top: 6px;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.dot.active {
+  background: var(--accent-green);
+  width: 16px;
+}
