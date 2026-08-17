@@ -1,4 +1,4 @@
-# IA do Genilso
+# LAB-PIIA
 
 Front-end (HTML + CSS + JS) e back-end (Node.js + Express + PostgreSQL) para o projeto de
 iniciação científica.
