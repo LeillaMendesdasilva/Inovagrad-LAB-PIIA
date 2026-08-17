@@ -1,13 +1,74 @@
 -- Rode este arquivo uma vez no seu banco PostgreSQL:
---   psql -U seu_usuario -d ia_genilso -f schema.sql
+--   psql -U seu_usuario -d lab_piia -f schema.sql
 
--- Tabela de usuários
-CREATE TABLE IF NOT EXISTS users (
-    id            SERIAL PRIMARY KEY,
-    login         VARCHAR(50) UNIQUE NOT NULL,
-    senha_hash    VARCHAR(255) NOT NULL,
-    criado_em     TIMESTAMP NOT NULL DEFAULT NOW()
+-- Tabela de cursos, usada para popular o dropdown "Curso" do cadastro.
+-- Edite/complete a lista de acordo com os cursos reais da sua instituição.
+CREATE TABLE IF NOT EXISTS cursos (
+    id      SERIAL PRIMARY KEY,
+    nome    VARCHAR(100) UNIQUE NOT NULL
 );
+
+INSERT INTO cursos (nome) VALUES
+    ('Ciência da Computação'),
+    ('Engenharia de Software'),
+    ('Sistemas de Informação'),
+    ('Administração'),
+    ('Economia')
+ON CONFLICT (nome) DO NOTHING;
+
+-- Tabela de equipes/times, usada para popular o dropdown "Equipe / Time".
+CREATE TABLE IF NOT EXISTS equipes (
+    id      SERIAL PRIMARY KEY,
+    nome    VARCHAR(100) UNIQUE NOT NULL
+);
+
+INSERT INTO equipes (nome) VALUES
+    ('Equipe A'),
+    ('Equipe B'),
+    ('Equipe C')
+ON CONFLICT (nome) DO NOTHING;
+
+-- Tabela de usuários (alunos).
+-- Login neste sistema é feito só por RA + equipe, sem senha -- por isso não
+-- existe coluna de senha aqui. Veja a observação de segurança no README.
+CREATE TABLE IF NOT EXISTS users (
+    id                SERIAL PRIMARY KEY,
+    nome_completo     VARCHAR(150) NOT NULL,
+    ra                VARCHAR(20) UNIQUE NOT NULL,
+    email             VARCHAR(150) UNIQUE NOT NULL,
+    curso_id          INTEGER NOT NULL REFERENCES cursos(id),
+    equipe_id         INTEGER NOT NULL REFERENCES equipes(id),
+    termos_aceitos    BOOLEAN NOT NULL DEFAULT FALSE,
+    criado_em         TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_ra ON users (ra);
+
+-- ============================================================
+-- MIGRAÇÃO: se você já tinha rodado a versão antiga deste schema.sql
+-- (com colunas `login` e `senha_hash`), o CREATE TABLE acima não faz nada
+-- porque a tabela `users` já existe. Rode estes comandos manualmente para
+-- atualizar a tabela existente para o novo formato:
+--
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS nome_completo VARCHAR(150);
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS ra VARCHAR(20);
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(150);
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS curso_id INTEGER REFERENCES cursos(id);
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS equipe_id INTEGER REFERENCES equipes(id);
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS termos_aceitos BOOLEAN NOT NULL DEFAULT FALSE;
+-- -- Depois de confirmar que não há dados importantes nas contas antigas
+-- -- (eram só testes), pode limpar a tabela e aplicar as restrições NOT NULL/UNIQUE:
+-- -- DELETE FROM users;
+-- -- ALTER TABLE users ALTER COLUMN nome_completo SET NOT NULL;
+-- -- ALTER TABLE users ALTER COLUMN ra SET NOT NULL;
+-- -- ALTER TABLE users ALTER COLUMN email SET NOT NULL;
+-- -- ALTER TABLE users ALTER COLUMN curso_id SET NOT NULL;
+-- -- ALTER TABLE users ALTER COLUMN equipe_id SET NOT NULL;
+-- -- ALTER TABLE users ADD CONSTRAINT users_ra_key UNIQUE (ra);
+-- -- ALTER TABLE users ADD CONSTRAINT users_email_key UNIQUE (email);
+-- -- ALTER TABLE users DROP COLUMN IF EXISTS login;
+-- -- ALTER TABLE users DROP COLUMN IF EXISTS senha_hash;
+-- ============================================================
 
 -- Tabela de sessões, usada pelo connect-pg-simple para manter o login
 -- do usuário guardado no próprio Postgres (em vez de na memória do processo).
