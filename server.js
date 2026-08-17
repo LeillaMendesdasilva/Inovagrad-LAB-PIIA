@@ -1,7 +1,7 @@
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
-const bcrypt = require('bcrypt');
+const cors = require('cors');
 const session = require('express-session');
 const pgSession = require('connect-pg-simple')(session);
 
@@ -9,10 +9,20 @@ const pool = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SALT_ROUNDS = 10;
+
+// Front-end (Vite, ex.: http://localhost:5173) roda em porta/origem
+// diferente do back-end -- CORS_ORIGIN no .env deve apontar pra ela.
+// credentials: true é necessário para o cookie de sessão funcionar entre
+// front e back em portas diferentes.
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  credentials: true,
+}));
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// A raiz do site ("/") redireciona direto para a tela de login.
 app.get('/', (req, res) => {
   res.redirect('/login.html');
 });
@@ -40,66 +50,96 @@ function requireLogin(req, res, next) {
 
 // ---------- Registro ----------
 app.post('/api/register', async (req, res) => {
-  const { login, senha } = req.body || {};
+  const { nomeCompleto, ra, email, cursoId, equipeId, termosAceitos } = req.body || {};
 
-  if (!login || !senha) {
-    return res.status(400).json({ erro: 'Login e senha são obrigatórios.' });
+  if (!nomeCompleto || !ra || !email || !cursoId || !equipeId) {
+    return res.status(400).json({ erro: 'Preencha todos os campos obrigatórios.' });
   }
-  if (login.trim().length < 3) {
-    return res.status(400).json({ erro: 'O login precisa ter pelo menos 3 caracteres.' });
+  if (nomeCompleto.trim().length < 3) {
+    return res.status(400).json({ erro: 'Informe o nome completo.' });
   }
-  if (senha.length < 6) {
-    return res.status(400).json({ erro: 'A senha precisa ter pelo menos 6 caracteres.' });
+  if (!/^\d+$/.test(String(ra).trim())) {
+    return res.status(400).json({ erro: 'O RA deve conter apenas números.' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return res.status(400).json({ erro: 'Informe um e-mail válido.' });
+  }
+  if (!termosAceitos) {
+    return res.status(400).json({ erro: 'É preciso aceitar os Termos de Uso e a Política de Privacidade.' });
   }
 
   try {
-    const senhaHash = await bcrypt.hash(senha, SALT_ROUNDS);
     const result = await pool.query(
-      'INSERT INTO users (login, senha_hash) VALUES ($1, $2) RETURNING id, login',
-      [login.trim(), senhaHash]
+      `INSERT INTO users (nome_completo, ra, email, curso_id, equipe_id, termos_aceitos)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, nome_completo, ra`,
+      [nomeCompleto.trim(), String(ra).trim(), email.trim().toLowerCase(), cursoId, equipeId, true]
     );
-    return res.status(201).json({ mensagem: 'Usuário criado com sucesso.', usuario: result.rows[0] });
+    return res.status(201).json({ mensagem: 'Conta criada com sucesso.', usuario: result.rows[0] });
   } catch (err) {
-    if (err.code === '23505') { // violação de UNIQUE (login duplicado)
-      return res.status(409).json({ erro: 'Esse login já está em uso.' });
+    if (err.code === '23505') { // violação de UNIQUE (RA ou e-mail duplicado)
+      const campo = err.constraint && err.constraint.includes('email') ? 'e-mail' : 'RA';
+      return res.status(409).json({ erro: `Esse ${campo} já está cadastrado.` });
+    }
+    if (err.code === '23503') { // violação de FOREIGN KEY (curso/equipe inexistente)
+      return res.status(400).json({ erro: 'Curso ou equipe inválidos.' });
     }
     console.error(err);
-    return res.status(500).json({ erro: 'Erro interno ao criar usuário.' });
+    return res.status(500).json({ erro: 'Erro interno ao criar a conta.' });
   }
 });
 
-// ---------- Login ----------
+// ---------- Login (somente RA + equipe, sem senha) ----------
 app.post('/api/login', async (req, res) => {
-  const { login, senha } = req.body || {};
+  const { ra, equipeId } = req.body || {};
 
-  if (!login || !senha) {
-    return res.status(400).json({ erro: 'Login e senha são obrigatórios.' });
+  if (!ra || !equipeId) {
+    return res.status(400).json({ erro: 'Informe seu RA e sua equipe.' });
   }
 
   try {
     const result = await pool.query(
-      'SELECT id, login, senha_hash FROM users WHERE login = $1',
-      [login.trim()]
+      `SELECT id, nome_completo, ra, equipe_id
+       FROM users
+       WHERE ra = $1 AND equipe_id = $2`,
+      [String(ra).trim(), equipeId]
     );
     const usuario = result.rows[0];
 
-    // Mesma mensagem de erro tanto para "usuário não existe" quanto para
-    // "senha errada" -- evita revelar quais logins existem no sistema.
     if (!usuario) {
-      return res.status(401).json({ erro: 'Login ou senha inválidos.' });
-    }
-
-    const senhaConfere = await bcrypt.compare(senha, usuario.senha_hash);
-    if (!senhaConfere) {
-      return res.status(401).json({ erro: 'Login ou senha inválidos.' });
+      return res.status(401).json({ erro: 'RA ou equipe inválidos.' });
     }
 
     req.session.userId = usuario.id;
-    req.session.login = usuario.login;
-    return res.json({ mensagem: 'Login realizado com sucesso.', usuario: { login: usuario.login } });
+    req.session.nomeCompleto = usuario.nome_completo;
+    return res.json({
+      mensagem: 'Login realizado com sucesso.',
+      usuario: { nomeCompleto: usuario.nome_completo, ra: usuario.ra },
+    });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ erro: 'Erro interno ao fazer login.' });
+  }
+});
+
+// ---------- Listas para os dropdowns do formulário ----------
+app.get('/api/cursos', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT id, nome FROM cursos ORDER BY nome');
+    return res.json({ cursos: result.rows });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ erro: 'Erro ao buscar cursos.' });
+  }
+});
+
+app.get('/api/equipes', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT id, nome FROM equipes ORDER BY nome');
+    return res.json({ equipes: result.rows });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ erro: 'Erro ao buscar equipes.' });
   }
 });
 
@@ -120,7 +160,7 @@ app.get('/api/me', (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({ erro: 'Não autenticado.' });
   }
-  return res.json({ login: req.session.login });
+  return res.json({ nomeCompleto: req.session.nomeCompleto });
 });
 
 // ---------- Pergunta para a IA (integrado com a API da OpenAI) ----------

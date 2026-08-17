@@ -1,0 +1,14 @@
+# Segredos -- nunca subir (senhas, chaves de API, session secret)
+.env
+frontend/.env
+
+# Dependências (reinstaladas com `npm install` a partir do package.json)
+node_modules/
+frontend/node_modules/
+
+# Build do front-end (gerado por `npm run build`)
+frontend/dist/
+
+# Logs e arquivos de sistema
+npm-debug.log*
+.DS_Store
