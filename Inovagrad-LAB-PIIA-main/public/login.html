@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA do Genilso - Login</title>
+<link rel="stylesheet" href="ia_do_genilso.css">
+</head>
+<body>
+
+  <section id="login-screen" class="screen">
+    <h1 class="title">IA do Genilso</h1>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" id="tab-aluno" role="tab" aria-selected="true">Aluno</button>
+      <button type="button" class="tab" id="tab-professor" role="tab" aria-selected="false">Professor</button>
+    </div>
+
+    <!-- Aluno: RA + equipe -->
+    <form id="aluno-form" class="login-form" novalidate>
+      <div class="field-group">
+        <label for="ra-input">RA</label>
+        <input type="text" id="ra-input" name="ra" placeholder="a1234567"
+               maxlength="8" pattern="[aA][0-9]{7}" autocomplete="username">
+      </div>
+
+      <div class="field-group">
+        <label for="equipe-select">Equipe</label>
+        <select id="equipe-select" name="equipe">
+          <option value="">Carregando equipes...</option>
+        </select>
+      </div>
+
+      <p class="error-msg" id="aluno-error"></p>
+      <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+
+    <!-- Professor: login + senha -->
+    <form id="professor-form" class="login-form" novalidate hidden>
+      <div class="field-group">
+        <label for="login-input">Login</label>
+        <input type="text" id="login-input" name="login" placeholder="Digite seu usuário" autocomplete="username">
+      </div>
+
+      <div class="field-group">
+        <label for="senha-input">Senha</label>
+        <input type="password" id="senha-input" name="senha" placeholder="Digite sua senha" autocomplete="current-password">
+      </div>
+
+      <p class="error-msg" id="professor-error"></p>
+      <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+
+    <p class="aux-link">Não tem acesso? O cadastro é feito pelo responsável pela turma.</p>
+  </section>
+
+<script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA do Genilso - Chat</title>
+<link rel="stylesheet" href="ia_do_genilso.css">
+</head>
+<body>
+
+  <section id="chat-screen" class="screen">
+    <div class="topbar">
+      <button id="logout-btn" class="btn btn-logout">Sair</button>
+    </div>
+
+    <h1 class="title" style="font-size:1.5rem; text-transform:uppercase; letter-spacing:1px;">Faça a sua pergunta</h1>
+
+    <div class="conversation" id="conversation"></div>
+
+    <form id="question-form" class="question-row">
+      <input type="text" id="question-input" placeholder="Escreva aqui sua pergunta..." autocomplete="off">
+      <button type="submit" class="btn btn-send" aria-label="Enviar pergunta">&#8594;</button>
+    </form>
+    <p class="hint">Pressione Enter ou clique na seta para enviar.</p>
+  </section>
+
+<script src="ia_do_genilso.js"></script>
+</body>
+</html>
