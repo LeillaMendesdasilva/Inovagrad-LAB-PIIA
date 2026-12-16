@@ -115,8 +115,7 @@ Pontos importantes para o relatório/artigo:
     resposta" empiricamente.
   - Usar a *Moderation API* da OpenAI para bloquear conteúdo impróprio.
 
-Se você quiser, posso implementar a camada de auditoria (dupla checagem) ou
-o log de conversas no banco -- ambos são bem diretos de adicionar.
+
 
 ## 7. Log de conversas
 
@@ -148,10 +147,8 @@ GROUP BY dia
 ORDER BY dia;
 ```
 
-**Sobre privacidade/LGPD**: como você está guardando o conteúdo das
-perguntas dos alunos vinculado ao usuário, vale mencionar no seu trabalho
-que isso é dado pessoal e, dependendo do contexto (uso em escola/universidade
-de verdade), pode ser necessário consentimento explícito e uma política de
+**Sobre privacidade/LGPD**: como  está guardando o conteúdo das
+perguntas dos alunos vinculado ao usuário, pode ser necessário consentimento explícito e uma política de
 retenção/exclusão desses dados.
 
 ## 8. Camada de auditoria (dupla checagem)
