@@ -5,6 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "build": "npm --prefix CSS-HTML ci --include=dev && npm --prefix CSS-HTML run build",
+    "db:setup": "node setup-db.js",
     "dev": "node --watch server.js"
   },
   "dependencies": {

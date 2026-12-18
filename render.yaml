@@ -1,0 +1,35 @@
+# Configuração do Render (Blueprint): cria o site + API e o banco PostgreSQL.
+# No painel do Render: New > Blueprint > escolha este repositório.
+
+services:
+  - type: web
+    name: econograph
+    runtime: node
+    plan: free
+    rootDir: Inovagrad-LAB-PIIA-main
+    buildCommand: npm ci && npm run build
+    # Cria/atualiza as tabelas e depois sobe o servidor.
+    startCommand: npm run db:setup && npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: econograph-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      # O Render pede este valor ao criar o Blueprint.
+      - key: OPENAI_API_KEY
+        sync: false
+      # APP_ORIGIN não é necessária: o server.js usa o endereço do Render
+      # (RENDER_EXTERNAL_URL). Defina só se usar um domínio próprio.
+
+databases:
+  - name: econograph-db
+    plan: free
+    databaseName: ia_genilso
+    user: econograph

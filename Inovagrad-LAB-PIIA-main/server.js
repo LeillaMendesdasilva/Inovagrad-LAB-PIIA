@@ -1,4 +1,12 @@
 require('dotenv').config();
+
+// No Render, o endereço público do site vem em RENDER_EXTERNAL_URL. Ele vira
+// a origem permitida se APP_ORIGIN não for definida (precisa vir antes de
+// carregar econograph-routes, que lê APP_ORIGIN ao ser carregado).
+if (!process.env.APP_ORIGIN && process.env.RENDER_EXTERNAL_URL) {
+  process.env.APP_ORIGIN = process.env.RENDER_EXTERNAL_URL;
+}
+
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
